@@ -80,10 +80,10 @@ class mysqld(connection):
         self._open_db('information_schema')
 
     def _open_db(self, Database):
-        logger.warn("DATABASE opening %s" % Database)
+        logger.warning("DATABASE opening %s" % Database)
         try:
             p = self.config[Database]['path']
-            logger.warn("open db %s -> %s" % (Database, p))
+            logger.warning("open db %s -> %s" % (Database, p))
             self.dbh = sqlite3.connect(p)
             self.cursor = self.dbh.cursor()
             self.database = Database
@@ -258,8 +258,8 @@ class mysqld(connection):
                         r.append(x),
                     r.append(MySQL_Result_EOF(ServerStatus=0x002))
             except Exception as e:
-                logger.warn("SQL ERROR %s" % e)
-                logger.warn("SQL ERROR in %s" % p.Query)
+                logger.warning("SQL ERROR %s" % e)
+                logger.warning("SQL ERROR in %s" % p.Query)
                 r = MySQL_Result_Error(Message="Learn SQL!")
         return r
 
