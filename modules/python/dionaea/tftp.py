@@ -511,7 +511,7 @@ ERROR | 05    |  ErrorCode |   ErrMsg   |   0  |
         logger.debug("Decoding ERR packet with format: %s" % format)
         self.opcode, self.errorcode, self.errmsg = struct.unpack(format,
                                                                  self.buffer)
-        logger.warn("ERR packet - errorcode: %d, message: %s"
+        logger.warning("ERR packet - errorcode: %d, message: %s"
                     % (self.errorcode, self.errmsg))
         return self
 
@@ -652,7 +652,7 @@ class TftpServerHandler(TftpSession):
             if recvpkt.mode != 'octet':
                 self.senderror(TftpErrors.IllegalTftpOp)
                 #raise TftpException("Unsupported mode: %s" % recvpkt.mode)
-                logger.warn("Unsupported mode: %s" % recvpkt.mode)
+                logger.warning("Unsupported mode: %s" % recvpkt.mode)
                 self.close()
 
 
@@ -671,7 +671,7 @@ class TftpServerHandler(TftpSession):
                     self.errors += 1
                     self.senderror(TftpErrors.AccessViolation)
 #                    raise TftpException("Insecure path: %s" % self.filename)
-                    logger.warn("Insecure path: %s" % self.filename)
+                    logger.warning("Insecure path: %s" % self.filename)
                     self.close()
                     return len(data)
 
@@ -716,18 +716,18 @@ class TftpServerHandler(TftpSession):
                         self.start_download()
 
                 else:
-                    logger.warn("Requested file %s does not exist." %
+                    logger.warning("Requested file %s does not exist." %
                                 self.filename)
                     self.senderror(TftpErrors.FileNotFound)
 #                    raise TftpException("Requested file not found: %s" % self.filename)
-                    logger.warn("Requested file not found: %s" % self.filename)
+                    logger.warning("Requested file not found: %s" % self.filename)
                     self.close()
                     return len(data)
 
 
             else:
                 # We're receiving an RRQ when we're not expecting one.
-                logger.warn("Received an RRQ in handler %s "
+                logger.warning("Received an RRQ in handler %s "
                             "but we're in state %s" % (self.remote.host, self.state))
                 self.errors += 1
 
@@ -751,33 +751,33 @@ class TftpServerHandler(TftpSession):
                     elif recvpkt.blocknumber < self.blocknumber:
                         # Don't resend a DAT due to an old ACK. Fixes the
                         # sorceror's apprentice problem.
-                        logger.warn("Received old ACK for block number %d"
+                        logger.warning("Received old ACK for block number %d"
                                     % recvpkt.blocknumber)
                     else:
-                        logger.warn("Received ACK for block number "
+                        logger.warning("Received ACK for block number "
                                     "%d, apparently from the future"
                                     % recvpkt.blocknumber)
                 else:
-                    logger.warn("Received ACK with block number %d "
+                    logger.warning("Received ACK with block number %d "
                                 "while in state %s"
                                 % (recvpkt.blocknumber,
                                     self.state.state))
 
         elif isinstance(recvpkt, TftpPacketERR):
-            logger.warn("Received error packet from client: %s" % recvpkt)
+            logger.warning("Received error packet from client: %s" % recvpkt)
             self.state.state = 'err'
-            logger.warn("Received error from client")
+            logger.warning("Received error from client")
 #            raise TftpException("Received error from client")
             self.close()
             return len(data)
 
         # Handle other packet types.
         else:
-            logger.warn("Received packet %s while handling a download"
+            logger.warning("Received packet %s while handling a download"
                         % recvpkt)
             self.senderror(TftpErrors.IllegalTftpOp)
 #            raise TftpException("Invalid packet received during download")
-            logger.warn("Invalid packet received during download")
+            logger.warning("Invalid packet received during download")
             self.close()
             return len(data)
         return len(data)
@@ -803,7 +803,7 @@ class TftpServerHandler(TftpSession):
                 logger.debug("Blocknumber rolled over to zero")
                 self.blocknumber = 0
         else:
-            logger.warn("Resending block number %d" % self.blocknumber)
+            logger.warning("Resending block number %d" % self.blocknumber)
         dat = TftpPacketDAT()
         dat.data = self.buffer
         dat.blocknumber = self.blocknumber
@@ -859,7 +859,7 @@ class TftpServer(TftpSession):
                 'rrq'), self.root, self.local.host, self.remote.host, self.remote.port, self.packet)
             t.handle_io_in(data)
         elif isinstance(recvpkt, TftpPacketWRQ):
-            logger.warn("Write requests not implemented at this time.")
+            logger.warning("Write requests not implemented at this time.")
             self.senderror(TftpErrors.IllegalTftpOp)
         return len(data)
 
@@ -993,7 +993,7 @@ class TftpClient(TftpSession):
 
 
             elif recvpkt.blocknumber == self.curblock:
-                logger.warn("dropping duplicate block %d" % self.curblock)
+                logger.warning("dropping duplicate block %d" % self.curblock)
                 logger.debug(
                     "ACKing block %d again, just in case" % self.curblock)
                 ackpkt = TftpPacketACK()
@@ -1003,13 +1003,13 @@ class TftpClient(TftpSession):
             else:
                 msg = "Whoa! Received block %d but expected %d" % (recvpkt.blocknumber,
                                                                    self.curblock+1)
-                logger.warn(msg)
+                logger.warning(msg)
 
         # Check other packet types.
         elif isinstance(recvpkt, TftpPacketOACK):
             if not self.state.state == 'rrq':
                 self.errors += 1
-                logger.warn("Received OACK in state %s" % self.state.state)
+                logger.warning("Received OACK in state %s" % self.state.state)
 #                continue
             self.state.state = 'oack'
             logger.info("Received OACK from server.")
@@ -1027,7 +1027,7 @@ class TftpClient(TftpSession):
                     self.send(self.last_packet)
                     self.state.state = 'ack'
                 else:
-                    logger.warn("failed to negotiate options")
+                    logger.warning("failed to negotiate options")
                     self.senderror(TftpErrors.FailedNegotiation)
                     self.state.state = 'err'
 #                    raise TftpException("Failed to negotiate options")
@@ -1037,27 +1037,27 @@ class TftpClient(TftpSession):
             # Umm, we ACK, the server doesn't.
             self.state.state = 'err'
 #            self.senderror(TftpErrors.IllegalTftpOp)
-            logger.warn("Received ACK from server while in download")
+            logger.warning("Received ACK from server while in download")
 #            tftpassert(False, "Received ACK from server while in download")
             self.fail()
 
         elif isinstance(recvpkt, TftpPacketERR):
             self.state.state = 'err'
 #            self.senderror(TftpErrors.IllegalTftpOp)
-            logger.warn("Received ERR from server: " + str(recvpkt))
+            logger.warning("Received ERR from server: " + str(recvpkt))
             self.fail()
 
         elif isinstance(recvpkt, TftpPacketWRQ):
             self.state.state = 'err'
 #            self.senderror(TftpErrors.IllegalTftpOp)
 #            tftpassert(False, "Received WRQ from server: " + str(recvpkt))
-            logger.warn("Received WRQ from server: " + str(recvpkt))
+            logger.warning("Received WRQ from server: " + str(recvpkt))
             self.fail()
         else:
             self.state.state = 'err'
 #            self.senderror(TftpErrors.IllegalTftpOp)
 #            tftpassert(False, "Received unknown packet type from server: " + str(recvpkt))
-            logger.warn(
+            logger.warning(
                 "Received unknown packet type from server: " + str(recvpkt))
             self.fail()
 

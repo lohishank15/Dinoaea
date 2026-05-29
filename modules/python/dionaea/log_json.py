@@ -231,7 +231,7 @@ class LogJsonHandler(ihandler):
                     handler.submit(data)
             del self.attacks[con]
         else:
-            logger.warn("no attack data for %s:%s" % (con.local.host, con.local.port))
+            logger.warning("no attack data for %s:%s" % (con.local.host, con.local.port))
 
     def handle_incident_dionaea_modules_python_ftp_command(self, icd):
         con = icd.con
